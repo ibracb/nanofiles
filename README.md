@@ -14,8 +14,8 @@ NanoFiles is a **peer-to-peer** file-sharing application developed for the *Comm
 ```
 nanofiles/
 ├── docs/              Additional documentation
-├── nf-shared/         Shared folder of the first peer (test data)
-├── nf-shared2/        Shared folder of the second peer (test data)
+├── nf-shared/         Default shared folder (test data)
+├── nf-shared2/        Another shared (test data)
 ├── src/es/um/redes/nanoFiles/
 │   ├── application/   Entry points: NanoFiles.java (client) and Directory.java (server)
 │   ├── logic/         Controllers: communication logic with the Directory and between peers
