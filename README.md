@@ -1,136 +1,103 @@
 # NanoFiles
 
+> A peer-to-peer file-sharing application that combines a centralised Directory server (UDP) with direct file transfers between peers (TCP).
+
 ![Java](https://img.shields.io/badge/Java-8%2B-orange?logo=openjdk&logoColor=white)
 ![Universidad de Murcia](https://img.shields.io/badge/Universidad%20de%20Murcia-E03B23?style=flat&logo=graduation-cap&logoColor=white)
 
-NanoFiles es una aplicación de compartición de ficheros **peer-to-peer** desarrollada en la asignatura *Redes de Comunicaciones*. El sistema combina un **servidor de Directorio** centralizado, que indexa qué ficheros ofrece cada peer mediante **UDP**, con transferencias de ficheros **directas entre peers** por **TCP**.
+## About
 
-> Autoría: [Arturo Trinidad Hoyos](https://github.com/arthoyos) e [Ibrahim Cherif Barry](https://github.com/ibracb) · Grado en Ingeniería Informática · Universidad de Murcia · Curso 2024/2025
+NanoFiles is a **peer-to-peer** file-sharing application developed for the *Communications Networks* (Redes de Comunicaciones) module. The system combines a centralised **Directory server**, which indexes the files each peer offers over **UDP**, with **direct file transfers between peers** over **TCP**.
 
-## Arquitectura
-
-El sistema dispone de dos roles:
-
-- **Directorio** ([`es.um.redes.nanoFiles.application.Directory`](src/es/um/redes/nanoFiles/application/Directory.java)): servidor central que escucha por **UDP**. Los peers se dan de alta ante él (`serve`), consultan qué ficheros están disponibles en la red (`filelist`) y reciben la lista de peers que pueden servir un fichero concreto.
-- **NanoFiles** ([`es.um.redes.nanoFiles.application.NanoFiles`](src/es/um/redes/nanoFiles/application/NanoFiles.java)): cliente que cada usuario ejecuta. Se comunica con el Directorio por UDP y, al mismo tiempo, levanta su propio **servidor TCP** para que otros peers puedan descargarle ficheros directamente (arquitectura tipo "servidor de directorio + intercambio P2P puro", similar a eDonkey/BitTorrent con tracker).
-
-```mermaid
-graph TB
-    subgraph "Peer A"
-        A_NF[NanoFiles]
-        A_TCP[Servidor TCP<br/>puerto efímero]
-        A_DB[(Ficheros<br/>compartidos)]
-        A_NF --- A_TCP
-        A_TCP --- A_DB
-    end
-
-    subgraph "Peer B"
-        B_NF[NanoFiles]
-        B_TCP[Servidor TCP<br/>puerto efímero]
-        B_DB[(Ficheros<br/>compartidos)]
-        B_NF --- B_TCP
-        B_TCP --- B_DB
-    end
-
-    D[Directory<br/>índice de ficheros]
-
-    A_NF <-->|UDP: serve / filelist| D
-    B_NF <-->|UDP: serve / filelist| D
-    A_TCP <-->|TCP: download / upload| B_TCP
-```
-
-Flujo típico:
-
-```mermaid
-sequenceDiagram
-    participant A as Peer A
-    participant D as Directory (UDP)
-    participant B as Peer B
-
-    A->>D: serve (publica sus ficheros)
-    B->>D: filelist (consulta ficheros disponibles)
-    D-->>B: lista de ficheros + peers que los sirven
-    B->>A: download (conexión TCP directa)
-    A-->>B: envío del fichero (TCP)
-```
-
-### Estructura del proyecto
+## Project structure
 
 ```
 nanofiles/
-├── nf-shared/         Carpeta compartida del primer peer (datos de prueba)
-├── nf-shared2/        Carpeta compartida del segundo peer (datos de prueba)
+├── docs/              Additional documentation
+├── nf-shared/         Shared folder of the first peer (test data)
+├── nf-shared2/        Shared folder of the second peer (test data)
 ├── src/es/um/redes/nanoFiles/
-│   ├── application/   Puntos de entrada: NanoFiles.java (cliente) y Directory.java (servidor)
-│   ├── logic/         Controladores: lógica de comunicación con el Directorio y entre peers
-│   ├── shell/         Intérprete de comandos interactivo (NFShell, NFCommands)
-│   ├── tcp/           Protocolo peer-to-peer (cliente, servidor y formato de mensajes)
-│   ├── udp/           Protocolo NanoFiles ↔ Directorio (cliente, servidor y formato de mensajes)
-│   └── util/          Utilidades: base de datos de ficheros compartidos, cálculo de hashes, metadatos
-├── .gitignore         Reglas de exclusión de archivos
-└── README.md          Documentación principal del proyecto
+│   ├── application/   Entry points: NanoFiles.java (client) and Directory.java (server)
+│   ├── logic/         Controllers: communication logic with the Directory and between peers
+│   ├── shell/         Interactive command interpreter (NFShell, NFCommands)
+│   ├── tcp/           Peer-to-peer protocol (client, server and message format)
+│   ├── udp/           NanoFiles ↔ Directory protocol (client, server and message format)
+│   └── util/          Utilities: shared-file database, hash computation, metadata
+├── .gitignore         File exclusion rules
+└── README.md          Main project documentation
 ```
 
-## Requisitos
+## Requirements
 
-- Java 8 o superior (JRE/JDK).
+- Java 8 or higher (JRE/JDK).
 
-## Compilación
+## Compilation
 
-Se compila con `javac` directamente desde la terminal:
+Compile directly with `javac` from the terminal:
 
 ```bash
 mkdir -p bin
 javac -d bin $(find src -name "*.java")
 ```
 
-## Uso
+## Usage
 
-### 1. Arrancar el Directorio
+### 1. Start the Directory
 
 ```bash
 java -cp bin es.um.redes.nanoFiles.application.Directory
 ```
 
-Opcionalmente se puede simular pérdida/corrupción de datagramas UDP para probar la robustez del protocolo:
+You can optionally simulate UDP datagram loss/corruption to test the robustness of the protocol using the `-loss` option:
 
 ```bash
-java -cp bin es.um.redes.nanoFiles.application.Directory -loss 0.1   # 10% de probabilidad de corrupción
+java -cp bin es.um.redes.nanoFiles.application.Directory -loss 0.1   # 10% probability of corruption
 ```
 
-### 2. Arrancar uno o varios clientes NanoFiles
+**`-loss <probability>`** takes a value in the range **[0.0, 1.0]**, representing the probability that a received UDP datagram is discarded to simulate an unreliable link. Defaults to `0.0` (no loss). Note that the value is not validated at run time: a value greater than `1.0` discards every datagram, while a negative value never discards any.
 
-Cada cliente puede indicar opcionalmente su carpeta compartida (por defecto, `nf-shared`):
+### 2. Start one or more NanoFiles peers
+
+Each client can optionally specify its shared folder (the default is [`nf-shared`](nf-shared)):
 
 ```bash
-java -cp bin es.um.redes.nanoFiles.application.NanoFiles [<carpeta_compartida>]
+java -cp bin es.um.redes.nanoFiles.application.NanoFiles [<shared_folder>]
 ```
 
-Esto abre un shell interactivo con los siguientes comandos:
+Both [`nf-shared`](nf-shared) and [`nf-shared2`](nf-shared2) are provided as example shared folders.
 
-| Comando | Descripción |
+This opens an interactive shell with the following commands:
+
+| Command | Description |
 |---|---|
-| `ping` | Comprueba que el Directorio está accesible y es compatible |
-| `filelist` | Muestra la lista de ficheros indexados en el Directorio |
-| `myfiles` | Muestra los ficheros de tu carpeta local compartida |
-| `serve` | Levanta tu servidor de ficheros TCP y publica tus ficheros en el Directorio |
-| `download <filename_substring> <local_filename>` | Descarga el fichero que coincida con el primer parámetro y lo guarda con el nombre del segundo parámetro |
-| `upload <filename_substring> <remote_server>` | Sube el fichero que coincida con el primer parámetro al servidor indicado en el segundo parámetro |
-| `help` | Muestra la ayuda de comandos |
-| `quit` | Sale de la aplicación |
+| `ping` | Checks that the Directory is reachable and compatible |
+| `filelist` | Shows the list of files indexed on the Directory |
+| `myfiles` | Shows the files in your local shared folder |
+| `serve` | Starts your TCP file server and publishes your files on the Directory |
+| `download <filename_substring> <local_filename>` | Downloads the file matching the first parameter and saves it with the name of the second parameter |
+| `upload <filename_substring> <remote_server>` | Uploads the file matching the first parameter to the server indicated in the second parameter |
+| `help` | Shows command help |
+| `quit` | Exits the application |
 
-### Ejemplo de flujo típico
+### Typical flow example
 
-1. Arrancar `java -cp bin es.um.redes.nanoFiles.application.Directory` en una máquina (o `localhost` para pruebas).
-2. En cada peer, ejecutar `java -cp bin es.um.redes.nanoFiles.application.NanoFiles` y usar `serve` para publicar los ficheros de su carpeta compartida.
-3. Desde otro peer, usar `filelist` para ver qué hay disponible y `download <fichero>` para descargarlo directamente del peer que lo sirve.
+1. Start `java -cp bin es.um.redes.nanoFiles.application.Directory` on a machine (or `localhost` for testing).
+2. On each peer, run `java -cp bin es.um.redes.nanoFiles.application.NanoFiles` and use `serve` to publish the files in its shared folder.
+3. From another peer, use `filelist` to see what is available and `download <file>` to fetch it directly from the peer that serves it.
 
-## Protocolo de comunicación
+## Documentation
 
-- **Protocolo NanoFiles ↔ Directorio (UDP)**: mensajes en texto plano con esquema `campo:valor` (p. ej. `operation:ping\n\n`), con un autómata de estados en cliente y servidor.
-- **Protocolo peer-to-peer (TCP)**: formato de mensajes y autómata propios para la descarga/subida directa de ficheros entre peers.
-- **Puerto efímero en el comando `serve`**: el servidor de ficheros de cada peer no depende de un puerto fijo (10000/TCP) sino que puede usar cualquier puerto disponible.
+- [Architecture](docs/architecture.md) — the roles of the system, the interaction diagrams and the project layout.
+- [Communication protocol](docs/protocol.md) — the UDP (NanoFiles ↔ Directory) and TCP (peer-to-peer) protocols, and the ephemeral port on `serve`.
 
-## Carpetas de datos de prueba
+## Academic context
 
-[`nf-shared/`](nf-shared) y [`nf-shared2/`](nf-shared2) contienen ficheros de ejemplo usados para probar la compartición y descarga entre dos peers distintos durante el desarrollo; no forman parte del código de la aplicación.
+- **Subject:** Communications Networks
+- **Degree:** BSc in Computer Engineering
+- **University:** University of Murcia
+- **Year:** 2024–2025
+
+## Authors
+
+- **Arturo Trinidad Hoyos** - [arthoyos](https://github.com/arthoyos)
+- **Ibrahim Cherif Barry** - [ibracb](https://github.com/ibracb)
