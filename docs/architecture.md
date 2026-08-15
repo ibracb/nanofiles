@@ -9,6 +9,8 @@ NanoFiles is a **peer-to-peer** file-sharing application with a centralised **Di
 
 ## Interaction diagram
 
+Each peer runs a **NanoFiles** client together with its own **TCP server** on an ephemeral port, which exposes that peer's shared files to the rest of the network. Every peer talks to the central **Directory** over **UDP** to `serve` its files and query the `filelist`, while actual file transfers happen directly between peers over **TCP**.
+
 ```mermaid
 graph TB
     subgraph "Peer A"
@@ -34,7 +36,9 @@ graph TB
     A_TCP <-->|TCP: download / upload| B_TCP
 ```
 
-Typical flow:
+## Typical flow
+
+Peer **B** starts by asking the **Directory** for the available `filelist`, together with the peers that serve each file. If peer **A** has already published its own files with `serve`, the Directory points peer **B** back to peer **A**, and peer **B** then downloads the file over a direct **TCP** connection.
 
 ```mermaid
 sequenceDiagram
