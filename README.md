@@ -31,6 +31,14 @@ nanofiles/
 
 - Java 8 or higher (JRE/JDK).
 
+## Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/ibracb/nanofiles.git
+cd nanofiles
+```
+
 ## Compilation
 
 Compile directly with `javac` from the terminal:
