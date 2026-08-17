@@ -1,13 +1,13 @@
 # NanoFiles
 
-> A peer-to-peer file-sharing application that combines a centralised Directory server (UDP) with direct file transfers between peers (TCP).
+> Peer-to-peer file sharing: a centralised UDP Directory + direct TCP transfers between peers.
 
 ![Java](https://img.shields.io/badge/Java-8%2B-orange?logo=openjdk&logoColor=white)
 ![Universidad de Murcia](https://img.shields.io/badge/Universidad%20de%20Murcia-E03B23?style=flat&logo=graduation-cap&logoColor=white)
 
 ## About
 
-NanoFiles is a **peer-to-peer** file-sharing application developed for the *Communications Networks* (Redes de Comunicaciones) module. The system combines a centralised **Directory server**, which indexes the files each peer offers over **UDP**, with **direct file transfers between peers** over **TCP**.
+NanoFiles is a **peer-to-peer** file-sharing application combining a centralised **Directory server** (UDP) with **direct file transfers between peers** (TCP). Developed for the *Communications Networks* (Redes de Comunicaciones) module.
 
 ## Project structure
 
@@ -87,8 +87,8 @@ This opens an interactive shell with the following commands:
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — the roles of the system, the interaction diagrams and the project layout.
-- [Communication protocol](docs/protocol.md) — the UDP (NanoFiles ↔ Directory) and TCP (peer-to-peer) protocols, and the ephemeral port on `serve`.
+- [Communication protocol](docs/01-protocol.md) — the UDP (NanoFiles ↔ Directory) and TCP (peer-to-peer) protocols, and the ephemeral port on `serve`.
+- [Architecture](docs/02-architecture.md) — the roles of the system, the interaction diagrams and the project layout.
 
 ## Academic context
 
