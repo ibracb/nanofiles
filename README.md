@@ -5,9 +5,9 @@
 ![Java](https://img.shields.io/badge/Java-8%2B-orange?logo=openjdk&logoColor=white)
 ![Universidad de Murcia](https://img.shields.io/badge/Universidad%20de%20Murcia-E03B23?style=flat&logo=graduation-cap&logoColor=white)
 
-## About
+## Overview
 
-NanoFiles is a **peer-to-peer** file-sharing application combining a centralised **Directory server** (UDP) with **direct file transfers between peers** (TCP). Developed for the *Communications Networks* (Redes de Comunicaciones) module.
+NanoFiles is a peer-to-peer file-sharing application that allows peers to **share and download files directly between their machines**, without relying on a central server for the transfers themselves. It is designed to publish the files that a peer wants to make available to the rest of the network, browse what others are sharing, and fetch a file straight from the peer that hosts it, while a lightweight Directory keeps track of who offers what.
 
 ## Project structure
 
