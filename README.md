@@ -95,15 +95,15 @@ This opens an interactive shell with the following commands:
 
 ## Documentation
 
-- [Communication protocol](docs/01-protocol.md) — the UDP (NanoFiles ↔ Directory) and TCP (peer-to-peer) protocols, and the ephemeral port on `serve`.
-- [Architecture](docs/02-architecture.md) — the roles of the system, the interaction diagrams and the project layout.
+- [Communication protocol](docs/01-protocol.md): the UDP (NanoFiles ↔ Directory) and TCP (peer-to-peer) protocols, and the ephemeral port on `serve`.
+- [Architecture](docs/02-architecture.md): the roles of the system, the interaction diagrams and the project layout.
 
 ## Academic context
 
 - **Subject:** Communications Networks
 - **Degree:** BSc in Computer Engineering
 - **University:** University of Murcia
-- **Year:** 2024–2025
+- **Year:** 2024-2025
 
 ## Authors
 
