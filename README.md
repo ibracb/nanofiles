@@ -33,8 +33,8 @@ nanofiles/
 
 ## Installation
 
+Clone the repository:
 ```bash
-# Clone the repository
 git clone https://github.com/ibracb/nanofiles.git
 cd nanofiles
 ```
@@ -56,10 +56,10 @@ javac -d bin $(find src -name "*.java")
 java -cp bin es.um.redes.nanoFiles.application.Directory
 ```
 
-You can optionally simulate UDP datagram loss/corruption to test the robustness of the protocol using the `-loss` option:
+You can optionally simulate UDP datagram loss/corruption to test the robustness of the protocol using the `-loss` option. Here you are an example with 10% probability of corruption:
 
 ```bash
-java -cp bin es.um.redes.nanoFiles.application.Directory -loss 0.1   # 10% probability of corruption
+java -cp bin es.um.redes.nanoFiles.application.Directory -loss 0.1
 ```
 
 **`-loss <probability>`** takes a value in the range **[0.0, 1.0]**, representing the probability that a received UDP datagram is discarded to simulate an unreliable link. Defaults to `0.0` (no loss). Note that the value is not validated at run time: a value greater than `1.0` discards every datagram, while a negative value never discards any.
