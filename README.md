@@ -105,6 +105,10 @@ This opens an interactive shell with the following commands:
 - **University:** University of Murcia
 - **Year:** 2024-2025
 
+## Acknowledgments
+
+The baseline software was provided by professor **José Rubén Titos Gil**.
+
 ## Authors
 
 - **Arturo Trinidad Hoyos** - [arthoyos](https://github.com/arthoyos)
